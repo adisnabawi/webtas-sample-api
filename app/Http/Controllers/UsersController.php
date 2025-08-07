@@ -195,6 +195,7 @@ class UsersController extends Controller
                 $user->hasCompleted = false;
             }
         }
+        $user->fullname = $user->name;
         return response()->json([
             'status' => 'success',
             'message' => 'Profile retrieved successfully',
