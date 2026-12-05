@@ -126,8 +126,8 @@
         /* Intro */
         .intro {
             display: grid;
-            grid-template-columns: minmax(0, 1fr) 300px;
-            gap: 72px;
+            grid-template-columns: minmax(0, 1fr) auto;
+            gap: 64px;
             align-items: start;
             padding: 64px 0 56px;
         }
@@ -172,17 +172,112 @@
             margin: 0;
         }
 
-        .preview iframe {
+        /*
+         * The app is laid out at a real phone viewport (390 x 844, an iPhone 14/15)
+         * and then scaled down to fit the column, so it wraps the way it does on a phone.
+         */
+        .phone {
+            --vw: 390px;
+            --vh: 844px;
+            --scale: 0.76;
+            --bezel: 11px;
+            position: relative;
+            width: calc(var(--vw) * var(--scale) + var(--bezel) * 2);
+            padding: var(--bezel);
+            border-radius: 50px;
+            background: #121315;
+            box-shadow:
+                0 0 0 1.5px #3b3d42,
+                0 0 0 4px #1d1e21,
+                0 24px 48px -16px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Side buttons */
+        .phone::before,
+        .phone::after {
+            content: "";
+            position: absolute;
+            width: 4px;
+            border-radius: 2px;
+            background: #2a2c30;
+        }
+
+        .phone::before {
+            left: -7px;
+            top: 150px;
+            height: 92px;
+            box-shadow: 0 -58px 0 -20px #2a2c30;
+        }
+
+        .phone::after {
+            right: -7px;
+            top: 180px;
+            height: 70px;
+        }
+
+        .screen {
+            --status: 47px;
+            --app-bg: #f3f5f4;
+            --app-ink: #000;
+            position: relative;
+            width: calc(var(--vw) * var(--scale));
+            height: calc(var(--vh) * var(--scale));
+            border-radius: 39px;
+            overflow: hidden;
+            background: var(--app-bg);
+        }
+
+        @media (prefers-color-scheme: dark) {
+            .screen {
+                --app-bg: #0c0f0e;
+                --app-ink: #fff;
+            }
+        }
+
+        /* Status bar: the iframe has no safe area, so keep the app below the island. */
+        .status-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: calc(var(--status) * var(--scale));
+            padding: 0 26px 0 30px;
+            color: var(--app-ink);
+            font: 600 11.5px/1 var(--sans);
+        }
+
+        .status-bar svg {
             display: block;
-            width: 300px;
-            height: 600px;
-            border: 1px solid var(--rule);
-            border-radius: 18px;
-            background: #fff;
+            height: 9px;
+            width: auto;
+            fill: currentColor;
+        }
+
+        .screen iframe {
+            display: block;
+            width: var(--vw);
+            height: calc(var(--vh) - var(--status));
+            border: 0;
+            background: var(--app-bg);
+            transform: scale(var(--scale));
+            transform-origin: 0 0;
+        }
+
+        /* Dynamic island */
+        .screen::after {
+            content: "";
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            width: 80px;
+            height: 22px;
+            border-radius: 11px;
+            background: #000;
+            transform: translateX(-50%);
+            pointer-events: none;
         }
 
         .preview figcaption {
-            margin-top: 10px;
+            margin-top: 18px;
             font-size: 0.85rem;
             color: var(--muted);
         }
@@ -472,7 +567,23 @@
             </div>
 
             <figure class="preview">
-                <iframe src="{{ $appUrl }}" title="WebTAS app preview" loading="lazy"></iframe>
+                <div class="phone">
+                    <div class="screen">
+                        <div class="status-bar" aria-hidden="true">
+                            <span>9:41</span>
+                            <svg viewBox="0 0 40 12">
+                                <rect x="0" y="8" width="3" height="4" rx="1" />
+                                <rect x="4.5" y="6" width="3" height="6" rx="1" />
+                                <rect x="9" y="3.5" width="3" height="8.5" rx="1" />
+                                <rect x="13.5" y="1" width="3" height="11" rx="1" />
+                                <rect x="20" y="1" width="17" height="10" rx="3" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45" />
+                                <rect x="21.5" y="2.5" width="14" height="7" rx="1.6" />
+                                <rect x="38" y="4.5" width="1.5" height="3" rx="0.75" opacity="0.45" />
+                            </svg>
+                        </div>
+                        <iframe src="{{ $appUrl }}" title="WebTAS app preview" loading="lazy"></iframe>
+                    </div>
+                </div>
                 <figcaption>The app, running live.</figcaption>
             </figure>
         </div>
