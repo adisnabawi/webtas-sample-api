@@ -196,6 +196,14 @@ class ApiTest extends TestCase
         $this->get('/docs/api')->assertForbidden();
     }
 
+    public function test_api_docs_page_links_back_to_home(): void
+    {
+        $this->get('/docs/api')
+            ->assertOk()
+            ->assertSee('Back to home')
+            ->assertSee('href="' . route('home') . '"', false);
+    }
+
     public function test_api_docs_are_public_by_default(): void
     {
         $this->get('/docs/api.json')

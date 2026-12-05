@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AddHomeLinkToDocs;
 use Dedoc\Scramble\Http\Middleware\RestrictedDocsAccess;
 
 return [
@@ -191,6 +192,7 @@ return [
     'middleware' => [
         'web',
         RestrictedDocsAccess::class,
+        AddHomeLinkToDocs::class,
     ],
 
     'extensions' => [],
