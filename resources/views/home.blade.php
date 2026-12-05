@@ -4,40 +4,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>WEBTAS · Attendance app and API</title>
-    <meta name="description" content="Record attendance from any phone with location and photo evidence. Includes a documented REST API.">
-    <meta name="theme-color" content="#005bbb">
+    <title>WebTAS Kehadiran</title>
+    <meta name="description" content="WebTAS Kehadiran: staff attendance and overtime records, with a JSON API.">
+    <meta name="theme-color" content="#f7f6f2" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#16171a" media="(prefers-color-scheme: dark)">
     <link rel="icon" type="image/png" href="{{ asset('mobile/icons/favicon.png') }}">
     <style>
         :root {
-            --brand: #005bbb;
-            --brand-strong: #00468f;
-            --accent: #00975f;
-            --bg: #f6f8fb;
-            --surface: #ffffff;
-            --surface-muted: #eef2f8;
-            --text: #0f1b2d;
-            --text-muted: #51607a;
-            --border: #dbe2ee;
-            --code-bg: #0f1b2d;
-            --code-text: #e6edf7;
-            --shadow: 0 1px 2px rgb(15 27 45 / 6%), 0 12px 32px rgb(15 27 45 / 8%);
-            --radius: 16px;
+            --paper: #f7f6f2;
+            --ink: #1c1d1f;
+            --muted: #5f6166;
+            --rule: #dcdad3;
+            --accent: #0b5cad;
+            --code-bg: #efede7;
+            --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+            --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
         }
 
         @media (prefers-color-scheme: dark) {
             :root {
-                --brand: #4d9bff;
-                --brand-strong: #7db5ff;
-                --accent: #3ccf91;
-                --bg: #0b1220;
-                --surface: #121b2d;
-                --surface-muted: #18233a;
-                --text: #e8eef8;
-                --text-muted: #9fb0cc;
-                --border: #24324d;
-                --code-bg: #070c16;
-                --shadow: 0 1px 2px rgb(0 0 0 / 30%), 0 12px 32px rgb(0 0 0 / 35%);
+                --paper: #16171a;
+                --ink: #e9e7e1;
+                --muted: #a2a39f;
+                --rule: #2e3034;
+                --accent: #86b6ee;
+                --code-bg: #1f2125;
             }
         }
 
@@ -47,494 +39,326 @@
             box-sizing: border-box;
         }
 
-        html {
-            scroll-behavior: smooth;
-        }
-
         body {
             margin: 0;
-            font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-            background: var(--bg);
-            color: var(--text);
-            line-height: 1.6;
+            background: var(--paper);
+            color: var(--ink);
+            font: 16px/1.6 var(--sans);
             -webkit-font-smoothing: antialiased;
         }
 
         a {
-            color: inherit;
+            color: var(--accent);
+            text-underline-offset: 3px;
+            text-decoration-thickness: 1px;
+        }
+
+        a:hover {
+            text-decoration-thickness: 2px;
+        }
+
+        :focus-visible {
+            outline: 2px solid var(--accent);
+            outline-offset: 3px;
         }
 
         code,
         pre {
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-family: var(--mono);
+            font-size: 0.875rem;
         }
 
-        :focus-visible {
-            outline: 3px solid var(--brand);
-            outline-offset: 3px;
-            border-radius: 6px;
-        }
-
-        .container {
-            width: min(1120px, 100% - 40px);
+        .wrap {
+            width: min(1040px, 100% - 48px);
             margin-inline: auto;
         }
 
         /* Header */
-        .site-header {
-            position: sticky;
-            top: 0;
-            z-index: 10;
-            background: color-mix(in srgb, var(--bg) 85%, transparent);
-            backdrop-filter: saturate(180%) blur(12px);
-            border-bottom: 1px solid var(--border);
+        header {
+            border-bottom: 1px solid var(--rule);
         }
 
-        .nav {
+        .masthead {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            height: 64px;
             gap: 16px;
+            padding: 18px 0;
         }
 
-        .brand {
+        .name {
             display: flex;
             align-items: center;
             gap: 10px;
-            font-weight: 700;
-            font-size: 1.1rem;
-            letter-spacing: 0.02em;
+            color: var(--ink);
             text-decoration: none;
+            font-weight: 650;
         }
 
-        .brand img {
-            width: 36px;
-            height: 36px;
+        .name img {
+            width: 30px;
+            height: 30px;
+            border-radius: 6px;
             background: #fff;
-            border-radius: 10px;
-            padding: 3px;
         }
 
-        .nav-links {
+        .name span {
+            color: var(--muted);
+            font-weight: 400;
+        }
+
+        nav {
             display: flex;
-            align-items: center;
-            gap: 4px;
+            gap: 22px;
+            font-size: 0.95rem;
         }
 
-        .nav-links a:not(.btn) {
+        nav a {
+            color: var(--ink);
             text-decoration: none;
-            color: var(--text-muted);
-            font-weight: 500;
-            padding: 8px 12px;
-            border-radius: 8px;
+            white-space: nowrap;
         }
 
-        .nav-links a:not(.btn):hover {
-            color: var(--text);
-            background: var(--surface-muted);
+        nav a:hover {
+            text-decoration: underline;
         }
 
-        /* Buttons */
-        .btn {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            min-height: 48px;
-            padding: 12px 22px;
-            border-radius: 12px;
-            font-weight: 600;
-            font-size: 1rem;
-            text-decoration: none;
-            border: 1px solid transparent;
-            transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
-        }
-
-        .btn:hover {
-            transform: translateY(-1px);
-        }
-
-        .btn svg {
-            width: 20px;
-            height: 20px;
-            flex: none;
-        }
-
-        .btn-primary {
-            background: var(--brand);
-            color: #fff;
-        }
-
-        .btn-primary:hover {
-            background: var(--brand-strong);
-        }
-
-        @media (prefers-color-scheme: dark) {
-            .btn-primary {
-                color: #04101f;
-            }
-        }
-
-        .btn-secondary {
-            background: var(--surface);
-            border-color: var(--border);
-            color: var(--text);
-        }
-
-        .btn-secondary:hover {
-            border-color: var(--brand);
-        }
-
-        .btn-sm {
-            min-height: 38px;
-            padding: 8px 14px;
-            font-size: 0.9rem;
-            border-radius: 10px;
-        }
-
-        /* Hero */
-        .hero {
-            padding: 72px 0 88px;
+        /* Intro */
+        .intro {
             display: grid;
-            grid-template-columns: 1.1fr 0.9fr;
-            gap: 56px;
-            align-items: center;
-        }
-
-        .eyebrow {
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            padding: 6px 12px;
-            border-radius: 999px;
-            background: color-mix(in srgb, var(--accent) 14%, transparent);
-            color: var(--accent);
-            font-weight: 600;
-            font-size: 0.85rem;
-        }
-
-        .eyebrow::before {
-            content: "";
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: currentColor;
+            grid-template-columns: minmax(0, 1fr) 300px;
+            gap: 72px;
+            align-items: start;
+            padding: 64px 0 56px;
         }
 
         h1 {
-            font-size: clamp(2.1rem, 4.5vw, 3.4rem);
-            line-height: 1.1;
-            letter-spacing: -0.02em;
-            margin: 20px 0 16px;
-        }
-
-        h1 span {
-            color: var(--brand);
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: clamp(2.4rem, 5vw, 3.6rem);
+            line-height: 1.05;
+            letter-spacing: -0.01em;
+            margin: 0 0 24px;
         }
 
         .lead {
             font-size: 1.15rem;
-            color: var(--text-muted);
-            max-width: 34em;
-            margin: 0 0 32px;
+            max-width: 36em;
+            margin: 0 0 40px;
         }
 
-        .cta-row {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 12px;
+        .facts {
+            display: grid;
+            grid-template-columns: repeat(3, auto);
+            justify-content: start;
+            gap: 8px 48px;
+            margin: 0;
+            padding-top: 20px;
+            border-top: 1px solid var(--rule);
         }
 
-        .hero-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px 20px;
-            margin: 28px 0 0;
-            padding: 0;
-            list-style: none;
-            color: var(--text-muted);
-            font-size: 0.92rem;
+        .facts dt {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
         }
 
-        .hero-meta li {
-            display: flex;
-            align-items: center;
-            gap: 6px;
+        .facts dd {
+            margin: 2px 0 0;
         }
 
-        .hero-meta svg {
-            width: 18px;
-            height: 18px;
-            color: var(--accent);
+        .preview {
+            margin: 0;
         }
 
-        /* Phone preview */
-        .phone-wrap {
-            display: flex;
-            justify-content: center;
-            position: relative;
-        }
-
-        .phone-wrap::before {
-            content: "";
-            position: absolute;
-            inset: 10% 5%;
-            background: radial-gradient(closest-side, color-mix(in srgb, var(--brand) 35%, transparent), transparent);
-            filter: blur(40px);
-            z-index: -1;
-        }
-
-        .phone {
-            width: 320px;
-            aspect-ratio: 9 / 19;
-            border-radius: 44px;
-            padding: 12px;
-            background: #0f1b2d;
-            box-shadow: var(--shadow), inset 0 0 0 2px #2a3a57;
-        }
-
-        .phone iframe {
-            width: 100%;
-            height: 100%;
-            border: 0;
-            border-radius: 34px;
+        .preview iframe {
+            display: block;
+            width: 300px;
+            height: 600px;
+            border: 1px solid var(--rule);
+            border-radius: 18px;
             background: #fff;
         }
 
-        .phone-caption {
-            text-align: center;
-            color: var(--text-muted);
+        .preview figcaption {
+            margin-top: 10px;
             font-size: 0.85rem;
-            margin-top: 14px;
+            color: var(--muted);
         }
 
-        /* Sections */
-        section {
-            padding: 80px 0;
+        /* Two audiences */
+        .split {
+            display: grid;
+            grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+            border-top: 1px solid var(--ink);
         }
 
-        .section-alt {
-            background: var(--surface);
-            border-block: 1px solid var(--border);
+        .split > section {
+            padding: 32px 0 64px;
         }
 
-        .section-head {
-            max-width: 640px;
-            margin-bottom: 40px;
+        .split > section + section {
+            padding-left: 48px;
+            margin-left: 48px;
+            border-left: 1px solid var(--rule);
         }
 
-        .section-head h2 {
-            font-size: clamp(1.6rem, 3vw, 2.2rem);
-            letter-spacing: -0.01em;
-            line-height: 1.2;
+        h2 {
+            font-family: var(--serif);
+            font-weight: 400;
+            font-size: 1.75rem;
             margin: 0 0 12px;
         }
 
-        .section-head p {
-            color: var(--text-muted);
-            margin: 0;
-            font-size: 1.05rem;
+        .split p {
+            margin: 0 0 20px;
+            max-width: 34em;
         }
 
-        .features {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 20px;
+        .qr {
+            display: inline-block;
+            padding: 10px;
+            background: #fff;
+            border: 1px solid var(--rule);
+            border-radius: 8px;
+            line-height: 0;
+            margin-bottom: 24px;
         }
 
-        .card {
-            background: var(--surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius);
-            padding: 24px;
+        .qr svg {
+            width: 160px;
+            height: 160px;
         }
 
-        .section-alt .card {
-            background: var(--bg);
+        .button {
+            display: inline-block;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: var(--ink);
+            color: var(--paper);
+            font-weight: 600;
+            text-decoration: none;
         }
 
-        .card h3 {
-            margin: 16px 0 6px;
-            font-size: 1.05rem;
+        .button:hover {
+            opacity: 0.88;
         }
 
-        .card p {
-            margin: 0;
-            color: var(--text-muted);
-            font-size: 0.95rem;
+        .small {
+            font-size: 0.9rem;
+            color: var(--muted);
         }
 
-        .icon {
-            width: 44px;
-            height: 44px;
-            display: grid;
-            place-items: center;
-            border-radius: 12px;
-            background: color-mix(in srgb, var(--brand) 12%, transparent);
-            color: var(--brand);
-        }
-
-        .icon svg {
-            width: 22px;
-            height: 22px;
-        }
-
-        /* API */
-        .api-grid {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-            gap: 24px;
-            align-items: start;
+        .label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            margin-bottom: 6px;
         }
 
         .base-url {
             display: flex;
             align-items: center;
             gap: 12px;
-            padding: 10px 10px 10px 16px;
-            border-radius: 12px;
-            background: var(--surface-muted);
-            border: 1px solid var(--border);
             margin-bottom: 24px;
         }
 
-        .base-url .label {
-            font-size: 0.8rem;
-            font-weight: 600;
-            text-transform: uppercase;
-            letter-spacing: 0.06em;
-            color: var(--text-muted);
-            flex: none;
-        }
-
         .base-url code {
-            flex: 1;
             min-width: 0;
             overflow-x: auto;
             white-space: nowrap;
-            font-size: 0.95rem;
+            padding: 6px 10px;
+            background: var(--code-bg);
+            border-radius: 6px;
         }
 
-        .copy-btn {
+        .copy {
             flex: none;
-            cursor: pointer;
-            font: inherit;
-        }
-
-        .steps {
-            counter-reset: step;
-            list-style: none;
-            margin: 0;
             padding: 0;
-            display: grid;
-            grid-template-columns: minmax(0, 1fr);
-            gap: 16px;
-        }
-
-        .steps li {
-            counter-increment: step;
-            position: relative;
-            padding-left: 44px;
-        }
-
-        .steps li::before {
-            content: counter(step);
-            position: absolute;
-            left: 0;
-            top: 0;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            display: grid;
-            place-items: center;
-            font-weight: 700;
+            border: 0;
+            background: none;
+            color: var(--accent);
+            font: inherit;
             font-size: 0.9rem;
-            background: var(--brand);
-            color: #fff;
-        }
-
-        .steps strong {
-            display: block;
-            margin-bottom: 6px;
+            cursor: pointer;
+            text-decoration: underline;
+            text-underline-offset: 3px;
         }
 
         pre {
-            margin: 0;
+            margin: 0 0 28px;
             padding: 14px 16px;
-            border-radius: 12px;
             background: var(--code-bg);
-            color: var(--code-text);
-            font-size: 0.85rem;
-            line-height: 1.55;
+            border-radius: 8px;
             overflow-x: auto;
+            line-height: 1.55;
         }
 
-        .endpoints {
+        table {
             width: 100%;
             border-collapse: collapse;
+            margin-bottom: 24px;
             font-size: 0.93rem;
         }
 
-        .endpoints td {
-            padding: 12px 8px;
-            border-bottom: 1px solid var(--border);
+        th {
+            text-align: left;
+            font-weight: 400;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--muted);
+            padding: 0 12px 8px 0;
+            border-bottom: 1px solid var(--rule);
+        }
+
+        td {
+            padding: 9px 12px 9px 0;
+            border-bottom: 1px solid var(--rule);
             vertical-align: top;
         }
 
-        .endpoints tr:last-child td {
-            border-bottom: 0;
+        td:first-child {
+            width: 52px;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--muted);
         }
 
-        .endpoints code {
-            font-size: 0.88rem;
-            word-break: break-all;
+        td code {
+            white-space: nowrap;
         }
 
-        .endpoints .desc {
-            color: var(--text-muted);
+        td:last-child {
+            color: var(--muted);
         }
 
-        .method {
-            display: inline-block;
-            min-width: 52px;
-            text-align: center;
-            padding: 2px 8px;
-            border-radius: 6px;
-            font-size: 0.75rem;
-            font-weight: 700;
-            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-        }
-
-        .method-get {
-            background: color-mix(in srgb, var(--accent) 16%, transparent);
-            color: var(--accent);
-        }
-
-        .method-post {
-            background: color-mix(in srgb, var(--brand) 16%, transparent);
-            color: var(--brand);
-        }
-
-        .card-foot {
+        .links {
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid var(--border);
-            color: var(--text-muted);
-            font-size: 0.9rem;
+            gap: 8px 24px;
         }
 
-        .notice {
-            padding: 14px 16px;
-            border-radius: 12px;
-            border: 1px dashed var(--border);
-            color: var(--text-muted);
-            font-size: 0.92rem;
+        /* Footer */
+        footer {
+            border-top: 1px solid var(--rule);
+            padding: 20px 0 40px;
+            font-size: 0.88rem;
+            color: var(--muted);
+        }
+
+        footer .wrap {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            gap: 8px 24px;
+        }
+
+        footer a {
+            color: var(--muted);
         }
 
         .sr-only {
@@ -546,277 +370,174 @@
             white-space: nowrap;
         }
 
-        /* Footer */
-        footer {
-            padding: 32px 0 48px;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-        }
-
-        .footer-row {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            gap: 12px;
-        }
-
-        footer a {
-            text-decoration: none;
-        }
-
-        footer a:hover {
-            color: var(--text);
-        }
-
-        .footer-links {
-            display: flex;
-            gap: 20px;
-        }
-
-        /* Responsive */
-        @media (max-width: 960px) {
-            .hero {
-                grid-template-columns: 1fr;
-                padding: 48px 0 64px;
-                text-align: center;
+        /* Narrow screens */
+        @media (max-width: 900px) {
+            .intro {
+                grid-template-columns: minmax(0, 1fr);
+                padding: 40px 0;
             }
 
-            .lead {
-                margin-inline: auto;
-            }
-
-            .cta-row,
-            .hero-meta {
-                justify-content: center;
-            }
-
-            .phone-wrap {
+            .preview {
                 display: none;
             }
 
-            .features {
-                grid-template-columns: repeat(2, 1fr);
+            .split {
+                grid-template-columns: minmax(0, 1fr);
             }
 
-            .api-grid {
-                grid-template-columns: minmax(0, 1fr);
+            .split > section + section {
+                padding-left: 0;
+                margin-left: 0;
+                border-left: 0;
+                border-top: 1px solid var(--rule);
             }
         }
 
         @media (max-width: 600px) {
-            .nav-links .hide-sm {
+            nav .optional {
                 display: none;
             }
 
-            section {
-                padding: 56px 0;
-            }
-
-            .features {
-                grid-template-columns: 1fr;
-            }
-
-            .cta-row .btn {
-                width: 100%;
-            }
-
-            .endpoints td:last-child {
+            .name span {
                 display: none;
             }
-        }
 
-        @media (prefers-reduced-motion: reduce) {
-            html {
-                scroll-behavior: auto;
+            td code {
+                white-space: normal;
+                word-break: break-all;
             }
 
-            .btn {
-                transition: none;
+            .facts {
+                grid-template-columns: minmax(0, 1fr);
             }
 
-            .btn:hover {
-                transform: none;
+            /* People on a phone open the app directly; the QR code is for desktops. */
+            .qr {
+                display: none;
+            }
+
+            .button {
+                display: block;
+                text-align: center;
+            }
+
+            td:last-child,
+            th:last-child {
+                display: none;
             }
         }
     </style>
 </head>
 
 <body>
-    <header class="site-header">
-        <nav class="container nav" aria-label="Main">
-            <a href="{{ route('home') }}" class="brand">
-                <img src="{{ asset('mobile/icons/128x128.png') }}" alt="" width="36" height="36">
-                WEBTAS
+    <header>
+        <div class="wrap masthead">
+            <a href="{{ route('home') }}" class="name">
+                <img src="{{ asset('mobile/icons/128x128.png') }}" alt="" width="30" height="30">
+                WebTAS <span>Kehadiran</span>
             </a>
-            <div class="nav-links">
-                <a href="#features" class="hide-sm">Features</a>
-                <a href="#api" class="hide-sm">API</a>
+            <nav aria-label="Main">
+                <a href="{{ $appUrl }}">App</a>
                 @if ($docsAvailable)
-                    <a href="{{ url('/docs/api') }}">Docs</a>
+                    <a href="{{ url('/docs/api') }}">API reference</a>
                 @endif
-                <a href="{{ url('/mobile/index.html') }}" class="btn btn-primary btn-sm">Open app</a>
-            </div>
-        </nav>
+                <a href="{{ url('/up') }}" class="optional">Status</a>
+            </nav>
+        </div>
     </header>
 
-    <main>
-        <div class="container hero">
+    <main class="wrap">
+        <div class="intro">
             <div>
-                <span class="eyebrow">Sistem Kehadiran · Attendance</span>
-                <h1>Record attendance from anywhere, <span>verified by location.</span></h1>
+                <h1>WebTAS Kehadiran</h1>
                 <p class="lead">
-                    Staff clock in and out from their phone with GPS coordinates and a photo.
-                    Supervisors get a full history and PDF reports. Everything runs on a documented REST API.
+                    Staff record when they start and finish work, including overtime, from their phone.
+                    Each record keeps the time, the GPS position and, when needed, a photo.
+                    Records can be searched by month and downloaded as a PDF.
                 </p>
-                <div class="cta-row">
-                    <a href="{{ url('/mobile/index.html') }}" class="btn btn-primary">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg>
-                        Open mobile app
-                    </a>
-                    @if ($docsAvailable)
-                        <a href="{{ url('/docs/api') }}" class="btn btn-secondary">
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 6-6 6 6 6" /><path d="m16 6 6 6-6 6" /></svg>
-                            API documentation
-                        </a>
-                    @else
-                        <a href="#api" class="btn btn-secondary">API overview</a>
-                    @endif
-                </div>
-                <ul class="hero-meta">
-                    <li>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                        Installable on any phone
-                    </li>
-                    <li>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                        No app store needed
-                    </li>
-                    <li>
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>
-                        Try every endpoint in the browser
-                    </li>
-                </ul>
+                <dl class="facts">
+                    <div>
+                        <dt>Runs on</dt>
+                        <dd>Any phone browser</dd>
+                    </div>
+                    <div>
+                        <dt>Sign in with</dt>
+                        <dd>Staff email</dd>
+                    </div>
+                    <div>
+                        <dt>Reports</dt>
+                        <dd>PDF, last 50 records</dd>
+                    </div>
+                </dl>
             </div>
 
-            <div class="phone-wrap">
-                <div>
-                    <div class="phone">
-                        <iframe src="{{ url('/mobile/index.html') }}" title="WEBTAS mobile app preview" loading="lazy"></iframe>
-                    </div>
-                    <p class="phone-caption">Live preview: this is the real app</p>
-                </div>
-            </div>
+            <figure class="preview">
+                <iframe src="{{ $appUrl }}" title="WebTAS app preview" loading="lazy"></iframe>
+                <figcaption>The app, running live.</figcaption>
+            </figure>
         </div>
 
-        <section id="features" class="section-alt">
-            <div class="container">
-                <div class="section-head">
-                    <h2>Everything needed to track attendance</h2>
-                    <p>Built for staff working on site, in the office or overtime, with records they can't fake.</p>
+        <div class="split">
+            <section aria-labelledby="staff">
+                <h2 id="staff">For staff</h2>
+                <p>Scan with your phone camera to open the app. Use <em>Add to Home Screen</em> to keep it like any other app.</p>
+                <div class="qr" role="img" aria-label="QR code that opens {{ $appUrl }}">{!! $appQrSvg !!}</div>
+                <div>
+                    <a href="{{ $appUrl }}" class="button">Open the app</a>
                 </div>
-                <div class="features">
-                    <div class="card">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.5" /></svg></div>
-                        <h3>GPS time in &amp; out</h3>
-                        <p>Each clock-in and clock-out stores the coordinates and place name.</p>
-                    </div>
-                    <div class="card">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h3l2-3h6l2 3h3v13H4Z" /><circle cx="12" cy="13" r="3.5" /></svg></div>
-                        <h3>Photo evidence</h3>
-                        <p>Attach a photo to any record. Users can only add photos to their own records.</p>
-                    </div>
-                    <div class="card">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6v18h12V7Z" /><path d="M14 3v4h4" /><path d="M9 13h6M9 17h6" /></svg></div>
-                        <h3>History &amp; PDF reports</h3>
-                        <p>Filter by month, type or place, and download the latest records as a PDF.</p>
-                    </div>
-                    <div class="card">
-                        <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg></div>
-                        <h3>Secure by default</h3>
-                        <p>Hashed API tokens, validated input and rate-limited sign-in.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
+            </section>
 
-        <section id="api">
-            <div class="container">
-                <div class="section-head">
-                    <h2>API documentation</h2>
-                    <p>
-                        The mobile app uses the same JSON API you can build on.
-                        Sign in once, then send the token with every request.
-                    </p>
-                </div>
+            <section aria-labelledby="developers">
+                <h2 id="developers">For developers</h2>
+                <p>The app runs on a JSON API. Sign in once, then put the token at the end of each request path.</p>
 
+                <span class="label">Base URL</span>
                 <div class="base-url">
-                    <span class="label">Base URL</span>
                     <code id="base-url">{{ $apiBaseUrl }}</code>
-                    <button type="button" class="btn btn-secondary btn-sm copy-btn" data-copy="base-url">Copy</button>
+                    <button type="button" class="copy" data-copy="base-url">Copy</button>
                 </div>
 
-                <div class="api-grid">
-                    <div class="card">
-                        <ol class="steps">
-                            <li>
-                                <strong>Sign in to get a token</strong>
-                                <pre><code>curl -X POST {{ $apiBaseUrl }}/login \
+                <span class="label">Sign in</span>
+                <pre><code>curl -X POST {{ $apiBaseUrl }}/login \
   -H "Accept: application/json" \
-  -d email=demo@example.com -d password=password</code></pre>
-                            </li>
-                            <li>
-                                <strong>Record time in</strong>
-                                <pre><code>curl -X POST {{ $apiBaseUrl }}/timein/$TOKEN \
-  -H "Accept: application/json" \
-  -d latitude=2.9264 -d longitude=101.6964 \
-  -d place="Main office"</code></pre>
-                            </li>
-                            <li>
-                                <strong>Read your history</strong>
-                                <pre><code>curl {{ $apiBaseUrl }}/history/$TOKEN \
-  -H "Accept: application/json"</code></pre>
-                            </li>
-                        </ol>
-                    </div>
+  -d email=you@example.com -d password=secret</code></pre>
 
-                    <div class="card">
-                        <table class="endpoints">
-                            <caption class="sr-only">Main API endpoints</caption>
-                            <tbody>
-                                @foreach ($endpoints as [$method, $path, $description])
-                                    <tr>
-                                        <td><span class="method method-{{ strtolower($method) }}">{{ $method }}</span></td>
-                                        <td><code>{{ $path }}</code></td>
-                                        <td class="desc">{{ $description }}</td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                        <div class="card-foot">
-                            @if ($docsAvailable)
-                                <span>Full request and response schemas, with <strong>Send API Request</strong>.</span>
-                                <a href="{{ url('/docs/api') }}" class="btn btn-primary btn-sm">Open interactive docs</a>
-                            @else
-                                <span class="notice">Interactive docs are turned off on this server (<code>API_DOCS_PUBLIC=false</code>).</span>
-                            @endif
-                        </div>
+                <table>
+                    <caption class="sr-only">Main endpoints</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><span class="sr-only">Method</span></th>
+                            <th scope="col">Endpoint</th>
+                            <th scope="col">What it does</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($endpoints as [$method, $path, $description])
+                            <tr>
+                                <td>{{ $method }}</td>
+                                <td><code>{{ $path }}</code></td>
+                                <td>{{ $description }}</td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+
+                @if ($docsAvailable)
+                    <div class="links">
+                        <a href="{{ url('/docs/api') }}">Full API reference, with a request runner</a>
+                        <a href="{{ url('/docs/api.json') }}">OpenAPI JSON</a>
                     </div>
-                </div>
-            </div>
-        </section>
+                @else
+                    <p class="small">The full API reference is turned off on this server.</p>
+                @endif
+            </section>
+        </div>
     </main>
 
     <footer>
-        <div class="container footer-row">
-            <span>WEBTAS · Attendance app and API</span>
-            <div class="footer-links">
-                <a href="{{ url('/mobile/index.html') }}">Mobile app</a>
-                @if ($docsAvailable)
-                    <a href="{{ url('/docs/api') }}">API docs</a>
-                    <a href="{{ url('/docs/api.json') }}">OpenAPI JSON</a>
-                @endif
-                <a href="{{ url('/up') }}">Status</a>
-            </div>
+        <div class="wrap">
+            <span>WebTAS {{ $version }}</span>
+            <a href="{{ url('/up') }}">Service status</a>
         </div>
     </footer>
 
@@ -828,7 +549,7 @@
                     await navigator.clipboard.writeText(text);
                     button.textContent = 'Copied';
                 } catch {
-                    button.textContent = 'Press ⌘C';
+                    button.textContent = 'Select and copy';
                 }
                 setTimeout(() => (button.textContent = 'Copy'), 1600);
             });
