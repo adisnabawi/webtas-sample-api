@@ -36,7 +36,7 @@ Open:
 - `http://localhost:8000` for the mobile client
 - `http://localhost:8000/docs/api` for the API docs
 
-The bundled mobile build calls the production API (`https://webtas.adisazizan.xyz/api/`), which is set at build time. To point it at your local server, rebuild the client with a different base URL, or use the API docs page.
+The bundled mobile build calls the API on the same origin (`/api/`), so it works wherever this app is served without any configuration.
 
 ### Environment
 
