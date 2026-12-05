@@ -1,10 +1,10 @@
 # WEBTAS Sample API
 
-Attendance API for the WEBTAS mobile app. Staff sign in, record **time in / time out** with their GPS position and an optional photo, browse their history, and download it as a PDF. The built Framework7 mobile client is bundled in [`public/mobile`](public/mobile). The landing page at `/` links to the app and the API docs.
+Attendance API for the WEBTAS mobile app. Staff sign in, record **time in / time out** with their GPS position and an optional photo, browse their history, and download it as a PDF. The built mobile client ([webtas-app](https://github.com/adisnabawi/webtas-app), Framework7 + Vue) is bundled in [`public/mobile`](public/mobile); rebuild it there with `npm run deploy` in that project. The landing page at `/` links to the app and the API docs.
 
 ![Landing page](docs/screenshots/landing.png)
 
-| Sign in | Record time in | History |
+| Sign in | Home | History |
 | :---: | :---: | :---: |
 | ![Sign in](docs/screenshots/mobile-login.png) | ![Home](docs/screenshots/mobile-home.png) | ![History](docs/screenshots/mobile-history.png) |
 
@@ -59,17 +59,19 @@ Base URL: `/api`. Full request and response schemas are in the [API docs](#api-d
 | Method | Path | Description |
 | --- | --- | --- |
 | `POST` | `/login` | Sign in with `email` and `password`. Returns the user and an API token in `data.token`. |
-| `GET` | `/logout/{token}` | Revoke the token. |
-| `GET` | `/profile/{token}` | Signed-in user. |
-| `POST` | `/timein/{token}` | Record time in. If a record of the same `type` is open today, record time out instead. |
-| `GET` | `/history/{token}` | Attendance history. Filters: `type`, `q`, `month` (Malay month name), `year`, `limit` (max 100). |
-| `POST` | `/upload/image` | Attach an image to one of your own records (`token`, `id`, `image`). |
-| `GET` | `/report/download/{token}` | Last 50 records as a PDF. |
+| `POST` | `/logout` | Revoke the token. |
+| `GET` | `/profile` | Signed-in user. |
+| `POST` | `/timein` | Record time in. If a record of the same `type` is open today, record time out instead. |
+| `GET` | `/history` | Attendance history. Filters: `type`, `q`, `month` (Malay month name), `year`, `limit` (max 100). |
+| `POST` | `/upload/image` | Attach an image to one of your own records (`id`, `image`). |
+| `GET` | `/report/download` | Last 50 records as a PDF. |
 | `GET` | `/report/{token}` | Sample staff report. Filter: `type` (1–4). |
 | `GET` | `/kedatangan/{token}` | Sample attendance settings and the previous record. |
-| `GET` | `/places?token=&location=lat,lng` | Reverse geocode through Google. |
+| `GET` | `/places?location=lat,lng` | Reverse geocode through Google. |
 
-The mobile client passes the token as the last path segment. `/upload/image` and `/places` also accept it as a `token` field or an `Authorization: Bearer` header.
+Send the token in an `Authorization: Bearer` header, as the mobile client does. A token in the URL ends up in server, proxy and browser logs.
+
+For version 1 clients, the token can still be passed as the last path segment instead: `GET /logout/{token}`, `/profile/{token}`, `/history/{token}`, `/report/download/{token}`, and `POST /timein/{token}`. `/upload/image` and `/places` also accept it as a `token` field.
 
 ### API docs
 

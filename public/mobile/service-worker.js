@@ -1,2 +1,49 @@
-if(!self.define){let e,s={};const i=(i,c)=>(i=new URL(i+".js",c).href,s[i]||new Promise((s=>{if("document"in self){const e=document.createElement("script");e.src=i,e.onload=s,document.head.appendChild(e)}else e=i,importScripts(i),s()})).then((()=>{let e=s[i];if(!e)throw new Error(`Module ${i} didn’t register its module`);return e})));self.define=(c,n)=>{const a=e||("document"in self?document.currentScript.src:"")||location.href;if(s[a])return;let r={};const o=e=>i(e,a),f={module:{uri:a},exports:r,require:o};s[a]=Promise.all(c.map((e=>f[e]||o(e)))).then((e=>(n(...e),r)))}}define(["./workbox-9a84fccb"],(function(e){"use strict";self.skipWaiting(),e.precacheAndRoute([{url:"assets/Framework7Icons-Regular-2_UcA6v9.woff2",revision:"4a39aba9fb8a2f831fa437780e1a058a"},{url:"assets/Framework7Icons-Regular-6HKbhkhc.woff",revision:"d03b787b6492fa2b0141c43fb7e56689"},{url:"assets/index-hWbG9M7n.js",revision:"0e0a3d1abbff6b96cfa1ca85feaf2876"},{url:"assets/index-Tt3S42pa.css",revision:"70eb0a33abf6aaf4c52e41581a87b813"},{url:"assets/logo-9BYdxBTv.png",revision:"2a47e65fe4d648dbfb2501f0677c35cc"},{url:"assets/material-icons-69IKE8Hh.woff",revision:"3e1afe59fa075c9e04c436606b77f640"},{url:"assets/material-icons-JAMAXUYH.woff2",revision:"53436aca8627a49f4deaaa44dc9e3c05"},{url:"icons/128x128.png",revision:"e3d194a10d4cca706835518774bb18f4"},{url:"icons/144x144.png",revision:"d8aeba7ad2004c2de45acecd329b95be"},{url:"icons/152x152.png",revision:"8998d979301509a9ff985f9b6feea9b3"},{url:"icons/192x192.png",revision:"a3f679bcd9b0ace67abec76d35b52283"},{url:"icons/256x256.png",revision:"084984f0a8a294b06b343989c5c097f1"},{url:"icons/512x512.png",revision:"9eabe1606c66b4637fbc7f57d425096a"},{url:"icons/apple-touch-icon.png",revision:"236bb2adcf4198cf81fe7ad9c030f5f5"},{url:"icons/favicon.png",revision:"205331ce55234fcf7103908be8c39a3e"},{url:"index.html",revision:"88b9586bc30186f84addd4ee4d251567"}],{ignoreURLParametersMatching:[/^utm_/,/^fbclid$/]})}));
-//# sourceMappingURL=service-worker.js.map
+/*
+ * WebTas service worker. Built by vite.config.js, which fills in the cache
+ * name and the list of files to precache.
+ *
+ * Only the app's own files are cached. API calls and anything outside the
+ * app's folder go straight to the network and are never stored.
+ */
+const CACHE = "webtas-7c4e8278f54f";
+const PRECACHE = ["./","assets/Framework7Icons-Regular-Db9RwDq_.woff2","assets/index-C_nShuZK.js","assets/index-CteaH8tx.css","assets/logo-CpdfOcRW.png","icons/128x128.png","icons/144x144.png","icons/152x152.png","icons/192x192.png","icons/256x256.png","icons/512x512.png","icons/apple-touch-icon.png","icons/favicon.png","manifest.webmanifest"];
+const SCOPE = self.registration.scope;
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE.map((file) => new URL(file, SCOPE).href)))
+      .then(() => self.skipWaiting()),
+  );
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(
+        keys.filter((key) => key.startsWith('webtas-') && key !== CACHE).map((key) => caches.delete(key)),
+      ))
+      .then(() => self.clients.claim()),
+  );
+});
+
+self.addEventListener('fetch', (event) => {
+  const { request } = event;
+
+  if (request.method !== 'GET' || !request.url.startsWith(SCOPE)) {
+    return;
+  }
+
+  // Pages: network first so a new deploy shows up, cached shell when offline.
+  if (request.mode === 'navigate') {
+    event.respondWith(
+      fetch(request).catch(() => caches.match(new URL('./', SCOPE).href)),
+    );
+    return;
+  }
+
+  // Built assets have hashed names: serve from cache, fall back to network.
+  event.respondWith(
+    caches.match(request).then((cached) => cached || fetch(request)),
+  );
+});

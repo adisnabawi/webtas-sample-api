@@ -8,7 +8,6 @@ use App\Models\User;
 use Carbon\CarbonImmutable;
 use Dedoc\Scramble\Attributes\BodyParameter;
 use Dedoc\Scramble\Attributes\Group;
-use Dedoc\Scramble\Attributes\PathParameter;
 use Dedoc\Scramble\Attributes\QueryParameter;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -95,7 +94,6 @@ class UsersController extends Controller
      * Revokes the API token.
      */
     #[Group('Authentication', weight: 0)]
-    #[PathParameter('token', 'API token returned by `POST /login`.', example: 'your-api-token')]
     public function logout(Request $request): JsonResponse
     {
         $request->user()->revokeApiToken();
@@ -113,7 +111,6 @@ class UsersController extends Controller
      * The user's attendance records, newest first, with their images. `date` is formatted as `d/m/Y`.
      */
     #[Group('Attendance', weight: 1)]
-    #[PathParameter('token', 'API token returned by `POST /login`.', example: 'your-api-token')]
     public function history(Request $request): JsonResponse
     {
         $filters = $request->validate([
@@ -164,7 +161,6 @@ class UsersController extends Controller
      * that record is closed with a time out instead. Optionally attaches an `image` (multipart).
      */
     #[Group('Attendance', weight: 1)]
-    #[PathParameter('token', 'API token returned by `POST /login`.', example: 'your-api-token')]
     public function timein(Request $request): JsonResponse
     {
         $validated = $request->validate([
@@ -220,7 +216,6 @@ class UsersController extends Controller
      * The signed-in user.
      */
     #[Group('Account', weight: 3)]
-    #[PathParameter('token', 'API token returned by `POST /login`.', example: 'your-api-token')]
     public function profile(Request $request): JsonResponse
     {
         $user = $request->user();
@@ -240,7 +235,6 @@ class UsersController extends Controller
      * The 50 most recent attendance records as a PDF file.
      */
     #[Group('Reports', weight: 2)]
-    #[PathParameter('token', 'API token returned by `POST /login`.', example: 'your-api-token')]
     public function reportDownload(Request $request): Response
     {
         $user = $request->user()->load('historyLimit');

@@ -1,35 +1,28 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
   <meta charset="utf-8">
-  <!--
-  Customize this policy to fit your own app's needs. For more guidance, please refer to the docs:
-      https://cordova.apache.org/docs/en/latest/
-  Some notes:
-    * https://ssl.gstatic.com is required only on Android and is needed for TalkBack to function properly
-    * Disables use of inline scripts in order to mitigate risk of XSS vulnerabilities. To change this:
-      * Enable inline JS: add 'unsafe-inline' to default-src
-  -->
-  <meta http-equiv="Content-Security-Policy" content="default-src * 'self' 'unsafe-inline' 'unsafe-eval' data: content:">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
-
-  <meta name="theme-color" content="#fff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00935e">
+  <meta name="color-scheme" content="light dark">
   <meta name="format-detection" content="telephone=no">
-  <meta name="msapplication-tap-highlight" content="no">
-  <title>WebTAS</title>
-  
+  <meta name="description" content="WebTas: rekod masa masuk dan keluar kerja lebih masa.">
+  <title>WebTas</title>
+
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="WebTas">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="icon" href="icons/favicon.png">
-  <link rel="manifest" href="./assets/manifest-zqdQEj9n.json">
-  
-  <!-- built styles file will be auto injected -->
-  <script type="module" crossorigin src="./assets/index-hWbG9M7n.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Tt3S42pa.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <script type="module" crossorigin src="./assets/index-C_nShuZK.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CteaH8tx.css">
 </head>
 <body>
   <div id="app"></div>
-  
+  <noscript>WebTas memerlukan JavaScript.</noscript>
 </body>
 </html>

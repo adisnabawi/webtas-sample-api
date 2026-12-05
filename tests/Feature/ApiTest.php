@@ -173,6 +173,38 @@ class ApiTest extends TestCase
             ->assertHeader('Content-Type', 'application/pdf');
     }
 
+    public function test_bearer_routes_read_the_token_from_the_header(): void
+    {
+        [$user, $token] = $this->signIn();
+        $headers = ['Authorization' => "Bearer {$token}"];
+
+        $this->getJson('/api/profile', $headers)
+            ->assertOk()
+            ->assertJsonPath('data.id', $user->id);
+
+        $this->postJson('/api/timein', ['type' => 2], $headers)
+            ->assertOk()
+            ->assertJsonPath('message', 'Masa masuk berjaya direkod');
+
+        $this->getJson('/api/history?type=2&limit=1', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+
+        $this->get('/api/report/download', $headers)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->postJson('/api/logout', [], $headers)->assertOk();
+        $this->getJson('/api/profile', $headers)->assertUnauthorized();
+    }
+
+    public function test_bearer_routes_reject_missing_or_unknown_tokens(): void
+    {
+        $this->getJson('/api/profile')->assertUnauthorized();
+        $this->getJson('/api/history', ['Authorization' => 'Bearer nope'])->assertUnauthorized();
+        $this->postJson('/api/timein')->assertUnauthorized();
+    }
+
     public function test_logout_revokes_the_token(): void
     {
         [, $token] = $this->signIn();
