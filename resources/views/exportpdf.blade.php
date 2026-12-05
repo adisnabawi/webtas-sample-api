@@ -7,7 +7,7 @@
     }
 </style>
 <div>
-    <img src="{{ asset('logo.png') }}" style="height:50px; float:right;">
+    <img src="{{ public_path('logo.png') }}" style="height:50px; float:right;">
     <h4 style="margin:0px">WEBTAS - Rekod Kehadiran</h4>
 </div>
 <div style="clear:both; margin-top:-30px;">
@@ -27,15 +27,15 @@
             </tr>
         </thead>
         <tbody>
-            @foreach ($history_limit as $history)
+            @foreach ($history as $record)
                 <tr>
-                    <td>{{ $history['time_in'] }}</td>
-                    <td>{{ $history['time_out'] }}</td>
+                    <td>{{ $record->time_in }}</td>
+                    <td>{{ $record->time_out }}</td>
                     <td>
-                        {{ 'Latitude: ' . $history['latitude_in'] . ', ' . 'Longitude: ' . $history['longitude_in'] }}
+                        {{ 'Latitude: ' . $record->latitude_in . ', ' . 'Longitude: ' . $record->longitude_in }}
                     </td>
                     <td>
-                        {{ 'Latitude: ' . $history['latitude_out'] . ', ' . 'Longitude: ' . $history['longitude_out'] }}
+                        {{ 'Latitude: ' . $record->latitude_out . ', ' . 'Longitude: ' . $record->longitude_out }}
                     </td>
                 </tr>
             @endforeach

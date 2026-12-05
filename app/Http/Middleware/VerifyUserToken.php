@@ -2,39 +2,35 @@
 
 namespace App\Http\Middleware;
 
-use App\User;
+use App\Models\User;
 use Closure;
-use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+use Symfony\Component\HttpFoundation\Response;
 
 class VerifyUserToken
 {
     /**
-     * Handle an incoming request.
+     * Resolve the user from the API token and make it available through $request->user().
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @return mixed
+     * The token is read from the {token} route segment, a "token" input field,
+     * or an "Authorization: Bearer" header, in that order.
      */
-    public function handle($request, Closure $next)
+    public function handle(Request $request, Closure $next): Response
     {
-        if (empty($request->token)) {
-            return response()->json([
-                'message' => 'Token not found',
-            ], 401);
+        $token = $request->route('token') ?? $request->input('token') ?? $request->bearerToken();
+
+        if (! is_string($token) || $token === '') {
+            return response()->json(['message' => 'Token not found'], Response::HTTP_UNAUTHORIZED);
         }
 
-        try {
-            $user = User::where('token', $request->token)
-                ->whereNotNull('token')
-                ->firstOrFail();
-            \Log::info("User logged in: {$user->name}");
-        } catch (\Throwable $th) {
-            return response()->json([
-                'message' => 'Token / User not found',
-            ], 401);
+        $user = User::findByApiToken($token);
+
+        if (! $user) {
+            return response()->json(['message' => 'Token / User not found'], Response::HTTP_UNAUTHORIZED);
         }
-        // append user to request
-        $request->merge(['user' => $user]);
+
+        $request->setUserResolver(fn () => $user);
+
         return $next($request);
     }
 }

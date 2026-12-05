@@ -1,61 +1,104 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400"></a></p>
+# WEBTAS Sample API
 
-<p align="center">
-<a href="https://travis-ci.org/laravel/framework"><img src="https://travis-ci.org/laravel/framework.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/d/total.svg" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/v/stable.svg" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://poser.pugx.org/laravel/framework/license.svg" alt="License"></a>
-</p>
+Attendance API for the WEBTAS mobile app. Staff sign in, record **time in / time out** with their GPS position and an optional photo, browse their history, and download it as a PDF. The built Framework7 mobile client is bundled in [`public/mobile`](public/mobile) and served from `/`.
 
-## About Laravel
+| Sign in | Record time in | History |
+| :---: | :---: | :---: |
+| ![Sign in](docs/screenshots/mobile-login.png) | ![Home](docs/screenshots/mobile-home.png) | ![History](docs/screenshots/mobile-history.png) |
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+Interactive API docs at `/docs/api` let you call each endpoint from the browser:
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+![API docs](docs/screenshots/api-docs.png)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Stack
 
-## Learning Laravel
+- PHP 8.4+ (tested on 8.6)
+- Laravel 13
+- MySQL (any database Laravel supports works)
+- [Scramble](https://scramble.dedoc.co) for OpenAPI docs, generated from the code
+- [mPDF](https://mpdf.github.io) for the PDF report
+- PHP_CodeSniffer (PSR-12) for formatting
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+## Getting started
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains over 1500 video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+```bash
+composer install
+cp .env.example .env            # then set DB_* and GOOGLE_API_KEY
+php artisan key:generate
+php artisan migrate
+php artisan db:seed             # optional: demo@example.com / password
+php artisan storage:link        # serves uploaded attendance photos
+php artisan serve
+```
 
-## Laravel Sponsors
+Open:
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the Laravel [Patreon page](https://patreon.com/taylorotwell).
+- `http://localhost:8000` for the mobile client
+- `http://localhost:8000/docs/api` for the API docs
 
-### Premium Partners
+The bundled mobile build calls the production API (`https://webtas.adisazizan.xyz/api/`), which is set at build time. To point it at your local server, rebuild the client with a different base URL, or use the API docs page.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Cubet Techno Labs](https://cubettech.com)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[Many](https://www.many.co.uk)**
-- **[Webdock, Fast VPS Hosting](https://www.webdock.io/en)**
-- **[DevSquad](https://devsquad.com)**
-- **[OP.GG](https://op.gg)**
+### Environment
 
-## Contributing
+Besides the standard Laravel keys, the app reads:
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+| Key | Purpose |
+| --- | --- |
+| `GOOGLE_API_KEY` | Google Maps Embed + Geocoding, used by `/maps` and `/api/places`. Restrict it by referrer/IP in the Google Cloud console. |
+| `CORS_ALLOWED_ORIGINS` | Comma-separated origins allowed to call `/api/*`. Defaults to `*`. |
+| `API_DOCS_PUBLIC` | Docs are always available when `APP_ENV=local`. Set to `true` to serve them in other environments too. |
+| `APP_TIMEZONE` | Defaults to `Asia/Kuala_Lumpur`. |
 
-## Code of Conduct
+## API
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Base URL: `/api`. Full request and response schemas are in the [API docs](#api-docs).
 
-## Security Vulnerabilities
+| Method | Path | Description |
+| --- | --- | --- |
+| `POST` | `/login` | Sign in with `email` and `password`. Returns the user and an API token in `data.token`. |
+| `GET` | `/logout/{token}` | Revoke the token. |
+| `GET` | `/profile/{token}` | Signed-in user. |
+| `POST` | `/timein/{token}` | Record time in. If a record of the same `type` is open today, record time out instead. |
+| `GET` | `/history/{token}` | Attendance history. Filters: `type`, `q`, `month` (Malay month name), `year`, `limit` (max 100). |
+| `POST` | `/upload/image` | Attach an image to one of your own records (`token`, `id`, `image`). |
+| `GET` | `/report/download/{token}` | Last 50 records as a PDF. |
+| `GET` | `/report/{token}` | Sample staff report. Filter: `type` (1–4). |
+| `GET` | `/kedatangan/{token}` | Sample attendance settings and the previous record. |
+| `GET` | `/places?token=&location=lat,lng` | Reverse geocode through Google. |
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The mobile client passes the token as the last path segment. `/upload/image` and `/places` also accept it as a `token` field or an `Authorization: Bearer` header.
+
+### API docs
+
+The OpenAPI document is generated from the routes, validation rules and controller docblocks:
+
+- UI with **Send API Request**: `/docs/api`
+- Raw OpenAPI JSON: `/docs/api.json`
+- Static file: `php artisan scramble:export`
+
+To check that every endpoint documents cleanly, run `php artisan scramble:analyze`.
+
+## Security notes
+
+- API tokens are 64 random characters. Only their SHA-256 hash is stored, and they are hidden from every response except login.
+- Login is rate-limited to 10 attempts a minute. Other endpoints are limited to 60 requests a minute.
+- Every input is validated. Users can only attach images to their own records.
+- Uploaded images get random file names and must be JPEG, PNG or GIF, up to 10 MB.
+- Secrets are read through `config()`, never `env()`, so `php artisan config:cache` is safe in production.
+- In production, set `APP_ENV=production` and `APP_DEBUG=false`.
+
+> Upgrading from the Laravel 7 version: the `2026_12_05_000000_hash_user_tokens_and_add_indexes` migration revokes all existing tokens, so every user signs in once again.
+
+## Development
+
+```bash
+composer test      # PHPUnit feature tests (in-memory SQLite, does not touch your database)
+composer lint      # phpcs: report PSR-12 violations
+composer format    # phpcbf: fix them automatically
+```
+
+`vendor/bin/phpcs` and `vendor/bin/phpcbf` pick up [`phpcs.xml`](phpcs.xml), so you can also run them directly or from your editor.
 
 ## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+MIT

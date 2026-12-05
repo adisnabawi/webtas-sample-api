@@ -1,6 +1,7 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\ReportController;
+use App\Http\Controllers\UsersController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -8,22 +9,24 @@ use Illuminate\Support\Facades\Route;
 | API Routes
 |--------------------------------------------------------------------------
 |
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
+| The mobile client sends the session token as the last path segment, so the
+| URL shapes below are kept stable. Every route except login runs through
+| the "verify.token" middleware, which resolves the authenticated user.
 |
 */
 
-Route::post('login', 'UsersController@login');
+Route::post('login', [UsersController::class, 'login'])
+    ->middleware('throttle:10,1')
+    ->name('login');
 
-Route::middleware('verify.token')->group(function () {
-    Route::get('history/{token}', 'UsersController@history')->name('history');
-    Route::post('timein/{token}', 'UsersController@timein')->name('timein');
-    Route::get('profile/{token}', 'UsersController@profile')->name('profile');
-    Route::get('report/download/{token}', 'UsersController@reportDownload')->name('report.download');
-    Route::post('upload/image', 'UsersController@uploadPicture')->name('upload.image');
-    Route::get('places', 'UsersController@places')->name('places');
-    Route::get('logout/{token}', 'UsersController@logout')->name('logout');
-    Route::get('report/{token}', 'ReportController@index')->name('report');
-    Route::get('kedatangan/{token}', 'ReportController@attendance')->name('attendance');
+Route::middleware(['throttle:60,1', 'verify.token'])->group(function () {
+    Route::get('history/{token}', [UsersController::class, 'history'])->name('history');
+    Route::post('timein/{token}', [UsersController::class, 'timein'])->name('timein');
+    Route::get('profile/{token}', [UsersController::class, 'profile'])->name('profile');
+    Route::get('report/download/{token}', [UsersController::class, 'reportDownload'])->name('report.download');
+    Route::post('upload/image', [UsersController::class, 'uploadPicture'])->name('upload.image');
+    Route::get('places', [UsersController::class, 'places'])->name('places');
+    Route::get('logout/{token}', [UsersController::class, 'logout'])->name('logout');
+    Route::get('report/{token}', [ReportController::class, 'index'])->name('report');
+    Route::get('kedatangan/{token}', [ReportController::class, 'attendance'])->name('attendance');
 });

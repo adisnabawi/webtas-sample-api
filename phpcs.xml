@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<ruleset name="WEBTAS">
+    <description>PSR-12 coding standard for this project. Run `vendor/bin/phpcs` to check and `vendor/bin/phpcbf` to fix.</description>
+
+    <file>app</file>
+    <file>bootstrap/app.php</file>
+    <file>bootstrap/providers.php</file>
+    <file>config</file>
+    <file>database</file>
+    <file>routes</file>
+    <file>tests</file>
+
+    <exclude-pattern>*/vendor/*</exclude-pattern>
+    <exclude-pattern>*.blade.php</exclude-pattern>
+
+    <arg name="extensions" value="php"/>
+    <arg name="colors"/>
+    <arg name="parallel" value="8"/>
+    <arg value="sp"/>
+
+    <rule ref="PSR12"/>
+
+    <!-- Laravel migrations are anonymous classes and test methods use snake_case. -->
+    <rule ref="PSR1.Methods.CamelCapsMethodName.NotCamelCaps">
+        <exclude-pattern>tests/*</exclude-pattern>
+    </rule>
+
+    <rule ref="Generic.Files.LineLength">
+        <properties>
+            <property name="lineLimit" value="120"/>
+            <property name="absoluteLineLimit" value="0"/>
+        </properties>
+    </rule>
+</ruleset>
