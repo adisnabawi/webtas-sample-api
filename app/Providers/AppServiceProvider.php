@@ -21,7 +21,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // API docs (/docs/api) are always available locally; elsewhere only when API_DOCS_PUBLIC=true.
+        // API docs (/docs/api) are always available locally; elsewhere unless API_DOCS_PUBLIC=false.
         Gate::define('viewApiDocs', fn (?User $user = null): bool => (bool) config('scramble.public'));
     }
 }

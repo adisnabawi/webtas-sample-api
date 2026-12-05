@@ -20,9 +20,23 @@ class ApiTest extends TestCase
         return [$user, $user->issueApiToken()];
     }
 
-    public function test_root_redirects_to_the_mobile_client(): void
+    public function test_landing_page_links_to_the_app_and_the_docs(): void
     {
-        $this->get('/')->assertRedirect('/mobile/index.html');
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('/mobile/index.html')
+            ->assertSee('/docs/api')
+            ->assertSee(url('/api'));
+    }
+
+    public function test_landing_page_hides_docs_links_when_docs_are_disabled(): void
+    {
+        config(['scramble.public' => false]);
+
+        $this->get('/')
+            ->assertOk()
+            ->assertSee('/mobile/index.html')
+            ->assertDontSee('href="' . url('/docs/api') . '"', false);
     }
 
     public function test_login_returns_a_token_that_is_stored_hashed(): void
@@ -175,15 +189,15 @@ class ApiTest extends TestCase
             ->assertUnprocessable();
     }
 
-    public function test_api_docs_are_private_outside_local_by_default(): void
+    public function test_api_docs_can_be_disabled(): void
     {
+        config(['scramble.public' => false]);
+
         $this->get('/docs/api')->assertForbidden();
     }
 
-    public function test_api_docs_are_generated_when_enabled(): void
+    public function test_api_docs_are_public_by_default(): void
     {
-        config(['scramble.public' => true]);
-
         $this->get('/docs/api.json')
             ->assertOk()
             ->assertJsonPath('info.title', 'WEBTAS API')

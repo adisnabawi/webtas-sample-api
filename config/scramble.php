@@ -69,9 +69,10 @@ return [
     ],
 
     /*
-     * Serve the documentation outside the local environment (for example on a staging server).
+     * Serve the documentation outside the local environment. On by default because the
+     * landing page links to it; set API_DOCS_PUBLIC=false to hide it.
      */
-    'public' => (bool) env('API_DOCS_PUBLIC', false),
+    'public' => (bool) env('API_DOCS_PUBLIC', true),
 
     'ui' => [
         'title' => 'WEBTAS API',

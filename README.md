@@ -1,6 +1,8 @@
 # WEBTAS Sample API
 
-Attendance API for the WEBTAS mobile app. Staff sign in, record **time in / time out** with their GPS position and an optional photo, browse their history, and download it as a PDF. The built Framework7 mobile client is bundled in [`public/mobile`](public/mobile) and served from `/`.
+Attendance API for the WEBTAS mobile app. Staff sign in, record **time in / time out** with their GPS position and an optional photo, browse their history, and download it as a PDF. The built Framework7 mobile client is bundled in [`public/mobile`](public/mobile). The landing page at `/` links to the app and the API docs.
+
+![Landing page](docs/screenshots/landing.png)
 
 | Sign in | Record time in | History |
 | :---: | :---: | :---: |
@@ -33,7 +35,8 @@ php artisan serve
 
 Open:
 
-- `http://localhost:8000` for the mobile client
+- `http://localhost:8000` for the landing page
+- `http://localhost:8000/mobile/index.html` for the mobile client
 - `http://localhost:8000/docs/api` for the API docs
 
 The bundled mobile build calls the API on the same origin (`/api/`), so it works wherever this app is served without any configuration.
@@ -46,7 +49,7 @@ Besides the standard Laravel keys, the app reads:
 | --- | --- |
 | `GOOGLE_API_KEY` | Google Maps Embed + Geocoding, used by `/maps` and `/api/places`. Restrict it by referrer/IP in the Google Cloud console. |
 | `CORS_ALLOWED_ORIGINS` | Comma-separated origins allowed to call `/api/*`. Defaults to `*`. |
-| `API_DOCS_PUBLIC` | Docs are always available when `APP_ENV=local`. Set to `true` to serve them in other environments too. |
+| `API_DOCS_PUBLIC` | Docs at `/docs/api` are on by default. Set to `false` to hide them outside `APP_ENV=local`; the landing page then hides its docs links. |
 | `APP_TIMEZONE` | Defaults to `Asia/Kuala_Lumpur`. |
 
 ## API
